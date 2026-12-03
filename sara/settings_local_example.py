@@ -62,6 +62,14 @@ SOCIAL_AUTH_MEDIAWIKI_CALLBACK = "<your_host_address>/oauth/complete/mediawiki/"
 SEND_USER_AGENT = True
 USER_AGENT = "<your_user_agent>"
 
+# MediaWiki API (Bot Password) for automated metrics export
+# Use https://meta.wikimedia.beta.wmcloud.org/w/api.php for testing,
+# or https://meta.wikimedia.org/w/api.php for production.
+MEDIAWIKI_API_URL = "https://meta.wikimedia.beta.wmcloud.org/w/api.php"
+MEDIAWIKI_BOT_USERNAME = "<bot_username>"
+MEDIAWIKI_BOT_PASSWORD = "<bot_password>"
+MEDIAWIKI_METRICS_PAGE = "User:<your_user>/SARA_Metrics"
+
 # Email
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"

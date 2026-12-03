@@ -540,3 +540,85 @@ class Metric(models.Model):
     def clean(self):
         if not self.text:
             raise ValidationError(FILLING_NEEDED)
+
+
+class Participant(models.Model):
+    """Reusable participant record supporting Wikimedia accounts and privacy-friendly offline users."""
+
+    SOURCE_MANUAL = "manual"
+    SOURCE_CAMPAIGN_EVENTS = "campaign_events"
+    SOURCE_CHOICES = [
+        (SOURCE_MANUAL, _("Manual / Offline")),
+        (SOURCE_CAMPAIGN_EVENTS, _("CampaignEvents")),
+    ]
+
+    display_name = models.CharField(
+        _("Display name / AKA"),
+        max_length=150,
+        help_text=_("Name, nickname, or alias chosen by the participant (no PII required)."),
+    )
+    email_hash = models.CharField(
+        _("Normalized email hash"),
+        max_length=64,
+        blank=True,
+        null=True,
+        unique=True,
+        help_text=_("SHA-256 hash of normalized email for deduplication without storing raw PII."),
+    )
+    wiki_username = models.CharField(
+        _("Wikimedia username"),
+        max_length=150,
+        blank=True,
+        null=True,
+        unique=True,
+    )
+    wiki_user_id = models.BigIntegerField(
+        _("Wikimedia user ID"),
+        blank=True,
+        null=True,
+    )
+    source = models.CharField(
+        _("Source"),
+        max_length=32,
+        choices=SOURCE_CHOICES,
+        default=SOURCE_MANUAL,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("Participant")
+        verbose_name_plural = _("Participants")
+
+    def __str__(self):
+        return self.wiki_username or self.display_name
+
+
+class ActivityAttendance(models.Model):
+    """Links a Participant to an Activity on a given date for retention tracking."""
+
+    activity = models.ForeignKey(
+        Activity,
+        on_delete=models.CASCADE,
+        related_name="attendances",
+        verbose_name=_("Activity"),
+    )
+    participant = models.ForeignKey(
+        Participant,
+        on_delete=models.CASCADE,
+        related_name="attendances",
+        verbose_name=_("Participant"),
+    )
+    campaign_event_id = models.PositiveIntegerField(
+        _("CampaignEvent ID"),
+        blank=True,
+        null=True,
+    )
+    attended_at = models.DateField(_("Attended at"))
+
+    class Meta:
+        verbose_name = _("Activity attendance")
+        verbose_name_plural = _("Activity attendances")
+        unique_together = ("activity", "participant", "attended_at")
+
+    def __str__(self):
+        return f"{self.participant} -> {self.activity} ({self.attended_at})"
